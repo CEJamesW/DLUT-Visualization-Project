@@ -19,8 +19,17 @@ output/aruco_marker_input.avi
 output/test_recording.avi
 output/dummy.png
 output/make_marker_video.exe
+output/*.log
+output/ar_*.png
+output/make_marker_video.cpp
 
 .claude/
 .codex_supervisor*.log
 .codex_supervisor_prompt*.txt
 .playwright-mcp/
+
+AGENT.md
+MIGRATION.md
+SUBMISSION_CHECKLIST.md
+scripts/prepare_migration.ps1
+scripts/restore_on_new_machine.ps1

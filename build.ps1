@@ -1,7 +1,6 @@
 $ErrorActionPreference = "Stop"
 
-# Python installs can place Scripts\reg.py before System32 in PATH. Several
-# Windows build tools call `reg`; force the real registry utility to win.
+# Prefer Windows system utilities when build tools inspect the registry.
 $env:Path = "C:\Windows\System32;C:\Windows;$env:Path"
 $env:PATHEXT = (($env:PATHEXT -split ";") | Where-Object { $_ -notin @(".PY", ".PYW") }) -join ";"
 
