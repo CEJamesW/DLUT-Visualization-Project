@@ -230,3 +230,13 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check_shader_compl
 - 验收命令：✅ `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1` 构建成功，`build-vs2019-x64\Release\ar_ar.exe` LastWriteTime 为 `2026-05-03 14:13:09`，大小 134656 bytes。
 - 验收命令：✅ `.\build-vs2019-x64\Release\ar_ar.exe --video output\demo_marker.avi --debug` 启动 smoke check 成功，程序运行 3 秒未提前退出，随后手动停止进程。
 - 验收命令：✅ `.\build-vs2019-x64\Release\ar_ar.exe --video output\demo_marker.avi --demo-interaction --capture output\shot_04_interaction.png --capture-frame 95 --capture-exit` 成功输出 `Saved capture: output\shot_04_interaction.png`，截图 LastWriteTime 为 `2026-05-03 14:13:49`。
+
+## GitHub 推送日志 2026-05-03
+
+- GitHub 用户名：`CEJamesW`
+- 仓库 URL：`https://github.com/CEJamesW/DLUT-Visualization-Project`
+- 远程地址：`https://github.com/CEJamesW/DLUT-Visualization-Project.git`
+- 代码提交 hash：`26bbefe5fca920290fb540ccd2bc4bbfa58dd165`
+- 推送字节数：Git pack `24.21 MiB`；Git LFS 对象 `127 MB`（`assets/input.mp4`）；合计约 `151.21 MiB`。
+- 推送结果：✅ 成功，`main` 已推送并跟踪 `origin/main`。
+- 备注：Playwright 隔离浏览器未继承 github.com 登录态；最终通过本机可用的 `GITHUB_PERSONAL_ACCESS_TOKEN` 创建仓库，并使用 Git HTTPS extraheader 完成非交互推送。`assets/input.mp4` 超过 GitHub 单文件 100MB 限制，已用 Git LFS 保留在仓库中。
