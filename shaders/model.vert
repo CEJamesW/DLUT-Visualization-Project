@@ -15,7 +15,9 @@ uniform mat4 uProjection;
 
 void main() {
     mat3 normalMatrix = transpose(inverse(mat3(uModel)));
-    vNormal = normalize(normalMatrix * aNormal);
+    vec3 transformedNormal = normalMatrix * aNormal;
+    float normalLength = length(transformedNormal);
+    vNormal = normalLength > 0.000001 ? transformedNormal / normalLength : vec3(0.0, 0.0, 1.0);
     vTexCoord = aTexCoord;
     vTriangleId = aTriangleId;
     gl_Position = uProjection * uView * uModel * vec4(aPosition, 1.0);

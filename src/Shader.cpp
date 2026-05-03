@@ -1,10 +1,13 @@
 #include "Shader.h"
 
+#include <algorithm>
+#include <cctype>
 #include <fstream>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
-#include <optional>
 #include <utility>
+#include <vector>
 
 #include <glm/gtc/type_ptr.hpp>
 
@@ -18,6 +21,103 @@ std::string readTextFile(const std::string& path) {
     std::ostringstream buffer;
     buffer << file.rdbuf();
     return buffer.str();
+}
+
+const char* shaderTypeName(GLenum type) {
+    switch (type) {
+    case GL_VERTEX_SHADER:
+        return "vertex";
+    case GL_FRAGMENT_SHADER:
+        return "fragment";
+    default:
+        return "unknown";
+    }
+}
+
+std::vector<std::string> splitLines(const std::string& source) {
+    std::vector<std::string> lines;
+    std::istringstream stream(source);
+    std::string line;
+    while (std::getline(stream, line)) {
+        if (!line.empty() && line.back() == '\r') {
+            line.pop_back();
+        }
+        lines.push_back(line);
+    }
+    return lines;
+}
+
+std::vector<int> extractLineNumbers(const std::string& log) {
+    std::vector<int> lines;
+    for (std::size_t i = 0; i < log.size(); ++i) {
+        if (i > 0 && std::isdigit(static_cast<unsigned char>(log[i - 1]))) {
+            continue;
+        }
+        if (!std::isdigit(static_cast<unsigned char>(log[i]))) {
+            continue;
+        }
+
+        std::size_t end = i;
+        while (end < log.size() && std::isdigit(static_cast<unsigned char>(log[end]))) {
+            ++end;
+        }
+        if (end >= log.size() || (log[end] != ':' && log[end] != '(')) {
+            i = end;
+            continue;
+        }
+
+        const std::size_t lineStart = end + 1;
+        std::size_t lineEnd = lineStart;
+        while (lineEnd < log.size() && std::isdigit(static_cast<unsigned char>(log[lineEnd]))) {
+            ++lineEnd;
+        }
+        if (lineEnd == lineStart) {
+            i = end;
+            continue;
+        }
+        if (log[end] == '(' && (lineEnd >= log.size() || log[lineEnd] != ')')) {
+            i = lineEnd;
+            continue;
+        }
+
+        const int lineNumber = std::stoi(log.substr(lineStart, lineEnd - lineStart));
+        bool seen = false;
+        for (const int existing : lines) {
+            if (existing == lineNumber) {
+                seen = true;
+                break;
+            }
+        }
+        if (!seen) {
+            lines.push_back(lineNumber);
+        }
+        i = lineEnd;
+    }
+    return lines;
+}
+
+std::string sourceContext(const std::string& source, const std::vector<int>& lineNumbers) {
+    if (lineNumbers.empty()) {
+        return {};
+    }
+
+    const std::vector<std::string> lines = splitLines(source);
+    std::ostringstream out;
+    out << "\nSource context:";
+    for (const int lineNumber : lineNumbers) {
+        if (lineNumber < 1 || lineNumber > static_cast<int>(lines.size())) {
+            continue;
+        }
+
+        const int firstLine = std::max(1, lineNumber - 1);
+        const int lastLine = std::min(static_cast<int>(lines.size()), lineNumber + 1);
+        out << "\n";
+        for (int currentLine = firstLine; currentLine <= lastLine; ++currentLine) {
+            out << (currentLine == lineNumber ? "> " : "  ");
+            out << currentLine << ": " << lines[static_cast<std::size_t>(currentLine - 1)] << "\n";
+        }
+    }
+    return out.str();
 }
 
 GLuint compileShader(GLenum type, const std::string& source, const std::string& path) {
@@ -34,7 +134,9 @@ GLuint compileShader(GLenum type, const std::string& source, const std::string& 
         std::string log(static_cast<std::size_t>(logLength), '\0');
         glGetShaderInfoLog(shader, logLength, nullptr, log.data());
         glDeleteShader(shader);
-        throw std::runtime_error("Shader compile failed for " + path + ":\n" + log);
+        throw std::runtime_error(
+            std::string("Shader compile failed for ") + shaderTypeName(type) + " shader " + path + ":\n" +
+            log + sourceContext(source, extractLineNumbers(log)));
     }
 
     return shader;
