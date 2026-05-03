@@ -125,6 +125,8 @@ App::App(AppOptions options) : options_(std::move(options)), recordFps_(std::max
 
 App::~App() {
     stopRecording();
+    backgroundShader_.reset();
+    modelShader_.reset();
     if (modelTexture_ != 0) {
         glDeleteTextures(1, &modelTexture_);
     }
@@ -233,6 +235,9 @@ LRESULT CALLBACK App::windowProc(HWND hwnd, UINT message, WPARAM wparam, LPARAM 
         return 0;
     case WM_LBUTTONUP:
         app->handleMouseUp();
+        return 0;
+    case WM_CAPTURECHANGED:
+        app->dragging_ = false;
         return 0;
     case WM_RBUTTONDOWN:
         app->handleMouseButton(GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam));
@@ -537,6 +542,10 @@ PoseResult App::estimateMarkerPose(const cv::Mat& frame) {
     }
 
     const std::size_t index = static_cast<std::size_t>(std::distance(ids.begin(), found));
+    if (index >= corners.size() || corners[index].size() != 4) {
+        return result;
+    }
+
     const float half = options_.markerSizeMeters * 0.5f;
     const std::vector<cv::Point3f> objectPoints = {
         {-half,  half, 0.0f},
@@ -944,7 +953,9 @@ void App::handleMouseMove(int x, int y, WPARAM keys) {
 
 void App::handleMouseUp() {
     dragging_ = false;
-    ReleaseCapture();
+    if (GetCapture() == hwnd_) {
+        ReleaseCapture();
+    }
 }
 
 void App::resetInteraction() {

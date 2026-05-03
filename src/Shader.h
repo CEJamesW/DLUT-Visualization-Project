@@ -18,6 +18,7 @@ public:
     Shader& operator=(Shader&& other) noexcept;
 
     void loadFromFiles(const std::string& vertexPath, const std::string& fragmentPath);
+    void reset();
     void use() const;
     void setInt(const std::string& name, int value) const;
     void setMat4(const std::string& name, const glm::mat4& value) const;

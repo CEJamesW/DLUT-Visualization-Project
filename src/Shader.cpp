@@ -3,6 +3,7 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <optional>
 #include <utility>
 
 #include <glm/gtc/type_ptr.hpp>
@@ -64,15 +65,21 @@ void Shader::loadFromFiles(const std::string& vertexPath, const std::string& fra
     const std::string fragmentSource = readTextFile(fragmentPath);
 
     const GLuint vertexShader = compileShader(GL_VERTEX_SHADER, vertexSource, vertexPath);
-    const GLuint fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentSource, fragmentPath);
+    std::optional<GLuint> fragmentShader;
+    try {
+        fragmentShader = compileShader(GL_FRAGMENT_SHADER, fragmentSource, fragmentPath);
+    } catch (...) {
+        glDeleteShader(vertexShader);
+        throw;
+    }
 
     const GLuint program = glCreateProgram();
     glAttachShader(program, vertexShader);
-    glAttachShader(program, fragmentShader);
+    glAttachShader(program, *fragmentShader);
     glLinkProgram(program);
 
     glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);
+    glDeleteShader(*fragmentShader);
 
     GLint ok = GL_FALSE;
     glGetProgramiv(program, GL_LINK_STATUS, &ok);
@@ -89,6 +96,13 @@ void Shader::loadFromFiles(const std::string& vertexPath, const std::string& fra
         glDeleteProgram(program_);
     }
     program_ = program;
+}
+
+void Shader::reset() {
+    if (program_ != 0) {
+        glDeleteProgram(program_);
+        program_ = 0;
+    }
 }
 
 void Shader::use() const {
