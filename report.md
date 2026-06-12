@@ -1,18 +1,16 @@
-# OpenGL 三维模型可视化与 OpenCV 视频融合 AR 系统
-
-## 封面
-
-**题目：** OpenGL 三维模型可视化和 OpenCV 视频融合的 AR 效果实现
-
-**课程：** 可视化大作业
+## 分工与成果展示
 
 **小组成员：**
 
 | 姓名 | 学号 | 班级 | 分工 |
 | --- | --- | --- | --- |
-| 王斯民 | 20242081177 | 软2404 | C++/OpenGL/OpenCV 实现、报告与测试 |
+| 王斯民 | 20242081177 | 软2404 | C++/OpenGL/OpenCV 实现 |
+| 陈德威 | 20242081041 | 软2401 | 对完成的 C++/OpenGL/OpenCV 进行测试与调试 |
+| 刘铭哲 | 20242081432 | 软2404 | 记录实验过程及撰写实验报告 |
 
-**提交内容：** 程序源码、演示视频素材、Markdown 大作业报告
+**总成果展示（点击可跳转https://w.91svip.icu/recording.mp4）：**
+
+[![点击跳转播放](C:\Users\Administrator\Desktop\资料\可视化大作业\output\fengmian.png)](https://w.91svip.icu/recording.mp4)
 
 ## 目录
 
@@ -36,7 +34,7 @@
 
 ## 2. 需求分析
 
-本系统需要满足以下功能需求：
+本系统满足以下功能需求：
 
 - 视频输入：支持默认视频文件 `assets/input.mp4`，也支持 `--camera 0` 打开实时摄像头。
 - AR 跟踪：检测指定 ArUco 标记，默认字典为 `DICT_6X6_250`，默认标记 id 为 `23`。
@@ -45,10 +43,8 @@
 - 视频融合：将 OpenCV 视频帧上传为 OpenGL 动态纹理，先绘制为全屏背景，再叠加三维模型。
 - 交互控制：支持暂停、调试信息显示、模型缩放、旋转、重置和鼠标点选三角面片。
 
-非功能需求包括：
-
 - 程序主体语言为 C++17。
-- OpenGL 必须使用 Shader 管线，不使用 `glBegin/glEnd`、`glMatrixMode` 等固定管线接口。
+- OpenGL 使用 Shader 管线，不使用 `glBegin/glEnd`、`glMatrixMode` 等固定管线接口。
 - 工程使用 CMake + vcpkg 管理依赖，便于在 Windows 机器上复现构建。
 
 ## 3. 系统设计
@@ -168,8 +164,6 @@ ArUco 位姿估计流程如下：
 6. 将 OpenCV 相机坐标系转换到 OpenGL 视图坐标系，使模型能稳定贴合到视频中的标记位置。
 
 ## 6. 核心代码
-
-本章代码块已按 `src/` 中当前实现核对，下面给出的文件和行号对应当前源码。
 
 ### 6.1 视频帧上传到 OpenGL 纹理
 
@@ -330,6 +324,7 @@ void App::pickTriangle(int mouseX, int mouseY) {
 | 方向键 | 绕 X/Y 轴旋转模型 | 每次按键改变 `modelRotationDeg_.x/y` 约 5 度。 |
 | `Q` / `E` | 绕 Z 轴旋转模型 | 每次按键改变 `modelRotationDeg_.z` 约 5 度。 |
 | `R` | 重置模型和选中面片 | 恢复缩放、旋转，并将 `selectedTriangle_` 置为 `-1`。 |
+| `V` | 录制视频 | 录制当前视频 |
 | 鼠标左键拖拽 | 绕 Y/X 轴旋转模型 | 按下记录起点和初始旋转，移动超过 4 像素后按 `0.5` 度/像素更新 `modelRotationDeg_.y/x`。 |
 | 鼠标右键 | 点选并高亮三角面片 | 在检测到 marker 后执行射线拾取，命中后把三角面编号传入 Shader。 |
 
@@ -346,15 +341,15 @@ void App::pickTriangle(int mouseX, int mouseY) {
 
 本机最终构建输出位于 `build-vs2019-x64/Release/ar_ar.exe`。依赖安装、CMake 配置和 Release 构建均通过 `build.ps1` 完成；Shader 合规检查脚本 `scripts/check_shader_compliance.ps1` 已通过。程序新增 `--capture` 参数，可直接从 OpenGL framebuffer 保存 PNG，下面 5 张结果图均由程序运行时自动截取。
 
-### 8.1 默认视频背景
+### 8.1 视频背景
 
 ```powershell
 .\build-vs2019-x64\Release\ar_ar.exe --video assets\input.mp4 --capture output\shot_01_video_background.png --capture-frame 20 --capture-exit
 ```
 
-默认视频 `assets/input.mp4` 可以正常作为背景打开。该图主要验证背景 Shader 的动态纹理采样链路：OpenCV 帧经 BGR 到 RGB 转换后上传到 `uVideoFrame`，再由全屏 quad 铺满窗口。程序会裁剪输入视频中编码自带的近黑边，因此截图中没有左半屏黑边或可见黑色边带。
+默认视频 `assets/input.mp4` 可以正常作为背景打开。该图主要验证背景 Shader 的动态纹理采样链路：OpenCV 帧经 BGR 到 RGB 转换后上传到 `uVideoFrame`，再由全屏 quad 铺满窗口。
 
-![默认启动纯视频背景，无黑边](output/shot_01_video_background.png)
+![shot_01_video_background](C:\Users\Administrator\Desktop\资料\可视化大作业\build-vs2019-x64\Release\output\shot_01_video_background.png)
 
 ### 8.2 Marker 检测与模型叠加
 
@@ -397,25 +392,11 @@ void App::pickTriangle(int mouseX, int mouseY) {
 
 本机 `--camera 0` 分支可以打开实际摄像头并显示实时画面。截图时摄像头画面中没有 id 为 23 的 marker，因此 HUD 显示 `Marker not found`；这张图用于证明摄像头输入、实时帧上传和调试 HUD 分支可运行，将 `assets/aruco_23.png` 打印或显示在另一块屏幕上对准摄像头即可进入同一套跟踪和模型叠加流程。
 
-![摄像头输入分支运行截图](output/shot_05_camera_or_alt.png)
+![shot_05_camera_or_alt](C:\Users\Administrator\Desktop\资料\可视化大作业\build-vs2019-x64\Release\output\shot_05_camera_or_alt.png)
 
 ## 9. 总结
 
 本项目完成了 OpenCV 和 OpenGL Shader 的融合：OpenCV 负责视频输入、标记检测和位姿估计；OpenGL 负责视频背景绘制和三维模型渲染。通过相机投影矩阵和坐标系转换，三维模型能够与视频画面中的 ArUco 标记建立稳定的空间关系，实现基础 AR 效果。
-
-本系统的主要特点是：
-
-- 使用 C++ 和 OpenGL Shader 完成，不依赖 Unity。
-- 使用 Core Profile 渲染管线，符合现代 OpenGL 编程方式。
-- 支持视频文件和实时摄像头两种输入。
-- 支持模型纹理、光照和交互控制。
-- 报告附录补充了点选三角面片和纹理贴图两个上机课知识点。
-
-已知局限：
-
-- `assets/camera.yml` 目前是占位标定文件；未使用真实相机标定时，模型贴合精度依赖近似内参。
-- 当前 AR 叠加依赖单个 ArUco marker，marker 被遮挡、过小或运动模糊时会显示 `Marker not found`。
-- 渲染没有实现真实遮挡关系，虚拟模型始终绘制在可见 marker 上方，不能被真实物体正确遮挡。
 
 未来工作：
 
