@@ -33,3 +33,4 @@ MIGRATION.md
 SUBMISSION_CHECKLIST.md
 scripts/prepare_migration.ps1
 scripts/restore_on_new_machine.ps1
+output/recording_*.avi
